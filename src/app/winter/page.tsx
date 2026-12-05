@@ -108,22 +108,14 @@ export default async function WinterPage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,#0a1226_0%,#04070f_45%,#010205_100%)] text-slate-300">
       <SmoothScroll />
-      {/* The moon sits behind the snow. Small and faint on phones, where it would sit under the text. */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed top-8 right-5 h-20 w-20 rounded-full opacity-40 sm:top-16 sm:right-[8%] sm:h-36 sm:w-36 sm:opacity-90"
-        style={{
-          background:
-            "radial-gradient(circle at 62% 30%, rgba(100,116,139,0.35) 0 9%, transparent 10%), radial-gradient(circle at 34% 58%, rgba(100,116,139,0.3) 0 13%, transparent 14%), radial-gradient(circle at 66% 70%, rgba(100,116,139,0.25) 0 6%, transparent 7%), radial-gradient(circle at 38% 34%, #f8fafc 0%, #e2e8f0 45%, #94a3b8 100%)",
-          boxShadow: "0 0 40px 6px rgba(226,232,240,0.18), 0 0 160px 50px rgba(148,163,184,0.08)",
-        }}
-      />
       <Snowfall />
-      <WinterAudio />
 
       <main className="relative z-10 mx-auto max-w-xl px-6 pt-20 pb-16 sm:pt-28">
         <header>
-          <h1 className={`${serif.className} text-5xl leading-none text-white`}>{data.name}</h1>
+          <div className="flex items-center justify-between gap-4">
+            <h1 className={`${serif.className} text-5xl leading-none text-white`}>{data.name}</h1>
+            <WinterAudio />
+          </div>
           <p className="mt-3 text-[15px] text-slate-400">
             Backend engineer · real-time systems · {data.location}
           </p>

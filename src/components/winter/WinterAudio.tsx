@@ -4,7 +4,7 @@ import { Music, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createNightMusic, type NightMusic } from "./nightMusic";
 
-// One audio context for the page: a soft click on any element marked data-click, and the
+// One audio context for the page: a camera-shutter sound on any element marked data-click, and the
 // night-music toggle. Browsers only allow audio after a user gesture, so nothing plays until then.
 export default function WinterAudio() {
   const ctxRef = useRef<AudioContext | null>(null);
@@ -18,22 +18,31 @@ export default function WinterAudio() {
   };
 
   useEffect(() => {
-    const click = () => {
+    // Camera shutter: two short filtered noise bursts, the curtain opening ("click") then closing ("clack").
+    const shutter = () => {
       const ctx = getCtx();
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.setValueAtTime(1100, now);
-      osc.frequency.exponentialRampToValueAtTime(500, now + 0.06);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
+      const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+      const samples = noise.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+      for (const [offset, freq, level] of [[0, 3200, 0.35], [0.065, 1900, 0.28]]) {
+        const source = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        source.buffer = noise;
+        filter.type = "bandpass";
+        filter.frequency.value = freq;
+        filter.Q.value = 1.2;
+        gain.gain.setValueAtTime(level, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.04);
+        source.connect(filter).connect(gain).connect(ctx.destination);
+        source.start(now + offset);
+      }
     };
 
     const onClick = (event: MouseEvent) => {
-      if ((event.target as Element | null)?.closest("[data-click]")) click();
+      if ((event.target as Element | null)?.closest("[data-click]")) shutter();
     };
 
     document.addEventListener("click", onClick);
@@ -59,10 +68,10 @@ export default function WinterAudio() {
       onClick={toggle}
       aria-pressed={playing}
       aria-label={playing ? "Turn night music off" : "Play night music"}
-      className="fixed right-5 bottom-5 z-20 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-slate-300 backdrop-blur-md transition-opacity duration-300 hover:opacity-60"
+      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-slate-300 backdrop-blur-md transition-opacity duration-300 hover:opacity-60"
     >
       {playing ? <Music className="h-3.5 w-3.5 animate-pulse" /> : <VolumeX className="h-3.5 w-3.5" />}
-      {playing ? "night music on" : "night music off"}
+      <span className="hidden sm:inline">{playing ? "night music on" : "night music off"}</span>
     </button>
   );
 }
