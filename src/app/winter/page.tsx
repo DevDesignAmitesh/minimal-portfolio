@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Instrument_Serif } from "next/font/google";
-import Image from "next/image";
 import type { ReactNode } from "react";
+import SmoothScroll from "@/src/components/winter/SmoothScroll";
 import Snowfall from "@/src/components/winter/Snowfall";
+import WinterAudio from "@/src/components/winter/WinterAudio";
 import { getHomepageBlogs, getMediumBlogs } from "@/src/data/blogs";
 import { data } from "@/src/data/data";
 import { getProjects } from "@/src/data/projects";
@@ -51,7 +52,7 @@ const Row = ({ href, title, meta, note }: { href?: string; title: string; meta?:
   const body = (
     <>
       <div className="flex items-baseline justify-between gap-4">
-        <span className="line-clamp-2 min-w-0 text-[15px] text-slate-100 transition-colors group-hover:text-white">{title}</span>
+        <span className="line-clamp-2 min-w-0 text-[15px] text-slate-100">{title}</span>
         {meta ? <span className="shrink-0 text-xs tabular-nums text-slate-500">{meta}</span> : null}
       </div>
       {note ? <p className="mt-1 line-clamp-1 text-sm text-slate-400">{note}</p> : null}
@@ -61,7 +62,13 @@ const Row = ({ href, title, meta, note }: { href?: string; title: string; meta?:
   return (
     <li>
       {href ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="group block py-3">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-click
+          className="block py-3 transition-opacity duration-300 hover:opacity-50"
+        >
           {body}
         </a>
       ) : (
@@ -94,28 +101,29 @@ export default async function WinterPage() {
 
   // Recent posts first, then the most-liked ones that aren't already listed.
   const recent = recentPosts.filter((tweet): tweet is Tweet => Boolean(tweet));
-  const posts = [...recent, ...highlights.topTweets.filter((t) => !recent.some((r) => r.id_str === t.id_str))];
+  const posts = [...recent, ...highlights.topTweets.filter((t) => !recent.some((r) => r.id_str === t.id_str))].sort(
+    (a, b) => b.favorite_count - a.favorite_count,
+  );
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,#0a1226_0%,#04070f_45%,#010205_100%)] text-slate-300">
-      {/* Moonlight in the corner, under the snow */}
+      <SmoothScroll />
+      {/* The moon sits behind the snow. Small and faint on phones, where it would sit under the text. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed -top-40 right-[-10rem] h-[28rem] w-[28rem] rounded-full bg-sky-200/[0.06] blur-3xl"
+        className="pointer-events-none fixed top-8 right-5 h-20 w-20 rounded-full opacity-40 sm:top-16 sm:right-[8%] sm:h-36 sm:w-36 sm:opacity-90"
+        style={{
+          background:
+            "radial-gradient(circle at 62% 30%, rgba(100,116,139,0.35) 0 9%, transparent 10%), radial-gradient(circle at 34% 58%, rgba(100,116,139,0.3) 0 13%, transparent 14%), radial-gradient(circle at 66% 70%, rgba(100,116,139,0.25) 0 6%, transparent 7%), radial-gradient(circle at 38% 34%, #f8fafc 0%, #e2e8f0 45%, #94a3b8 100%)",
+          boxShadow: "0 0 40px 6px rgba(226,232,240,0.18), 0 0 160px 50px rgba(148,163,184,0.08)",
+        }}
       />
       <Snowfall />
+      <WinterAudio />
 
       <main className="relative z-10 mx-auto max-w-xl px-6 pt-20 pb-16 sm:pt-28">
         <header>
-          <Image
-            src="/profile.jpg"
-            alt={data.name}
-            width={72}
-            height={72}
-            priority
-            className="h-[72px] w-[72px] rounded-full object-cover ring-1 ring-white/15"
-          />
-          <h1 className={`${serif.className} mt-6 text-5xl leading-none text-white`}>{data.name}</h1>
+          <h1 className={`${serif.className} text-5xl leading-none text-white`}>{data.name}</h1>
           <p className="mt-3 text-[15px] text-slate-400">
             Backend engineer · real-time systems · {data.location}
           </p>
@@ -130,7 +138,8 @@ export default async function WinterPage() {
                 href={link.href}
                 target={link.href.startsWith("http") ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="text-slate-400 underline decoration-white/15 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60"
+                data-click
+                className="text-slate-300 underline decoration-white/15 underline-offset-4 transition-opacity duration-300 hover:opacity-50"
               >
                 {link.label}
               </a>
