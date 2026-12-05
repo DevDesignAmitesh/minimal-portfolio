@@ -128,7 +128,7 @@ export default async function WinterPage() {
               <a
                 key={link.label}
                 href={link.href}
-                target={link.href.startsWith("http") ? "_blank" : undefined}
+                target="_blank"
                 rel="noopener noreferrer"
                 data-click
                 className="text-slate-300 underline decoration-white/15 underline-offset-4 transition-opacity duration-300 hover:opacity-50"

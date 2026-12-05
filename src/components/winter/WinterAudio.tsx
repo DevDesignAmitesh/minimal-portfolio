@@ -66,12 +66,12 @@ export default function WinterAudio() {
     <button
       type="button"
       onClick={toggle}
+      data-click
       aria-pressed={playing}
       aria-label={playing ? "Turn night music off" : "Play night music"}
-      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-slate-300 backdrop-blur-md transition-opacity duration-300 hover:opacity-60"
+      className="inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] p-2.5 text-xs text-slate-300 backdrop-blur-md transition-opacity duration-300 hover:opacity-60"
     >
-      {playing ? <Music className="h-3.5 w-3.5 animate-pulse" /> : <VolumeX className="h-3.5 w-3.5" />}
-      <span className="hidden sm:inline">{playing ? "night music on" : "night music off"}</span>
+      {playing ? <Music className="h-4 w-4 animate-pulse" /> : <VolumeX className="h-4 w-4" />}
     </button>
   );
 }
