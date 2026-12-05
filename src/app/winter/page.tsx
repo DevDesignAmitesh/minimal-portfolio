@@ -6,7 +6,24 @@ import Snowfall from "@/src/components/winter/Snowfall";
 import { getHomepageBlogs, getMediumBlogs } from "@/src/data/blogs";
 import { data } from "@/src/data/data";
 import { getProjects } from "@/src/data/projects";
+import { getTweet, type Tweet } from "react-tweet/api";
 import { getContentHighlights } from "@/src/data/tweets";
+
+// Only these, in this order. Titles override the repo name where the page calls it something else.
+const winterProjects: { repo: string; title?: string }[] = [
+  { repo: "cex" },
+  { repo: "my-search-engine" },
+  { repo: "quickduel" },
+  { repo: "ai-agent-cli", title: "Harness" },
+];
+
+// Recent posts shown on this page in addition to the most-liked ones from data.tweets.
+const recentPostIds = [
+  "2128813341934284940",
+  "2126982871542050835",
+  "2126596300481462277",
+  "2123730164232380418",
+];
 
 export const revalidate = 21600;
 
@@ -63,14 +80,28 @@ const links = [
 ];
 
 export default async function WinterPage() {
-  const [projects, blogs, highlights] = await Promise.all([getProjects(), getMediumBlogs(), getContentHighlights(4)]);
+  const [allProjects, blogs, highlights, recentPosts] = await Promise.all([
+    getProjects(),
+    getMediumBlogs(),
+    getContentHighlights(4),
+    Promise.all(recentPostIds.map((id) => getTweet(id, { next: { revalidate } }).catch(() => undefined))),
+  ]);
+
+  const projects = winterProjects.flatMap(({ repo, title }) => {
+    const project = allProjects.find((p) => p.repo === repo);
+    return project ? [{ ...project, title: title ?? project.title }] : [];
+  });
+
+  // Recent posts first, then the most-liked ones that aren't already listed.
+  const recent = recentPosts.filter((tweet): tweet is Tweet => Boolean(tweet));
+  const posts = [...recent, ...highlights.topTweets.filter((t) => !recent.some((r) => r.id_str === t.id_str))];
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,#14213d_0%,#0a1024_45%,#04060f_100%)] text-slate-300">
+    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,#0a1226_0%,#04070f_45%,#010205_100%)] text-slate-300">
       {/* Moonlight in the corner, under the snow */}
       <div
         aria-hidden
-        className="pointer-events-none fixed -top-40 right-[-10rem] h-[28rem] w-[28rem] rounded-full bg-sky-200/10 blur-3xl"
+        className="pointer-events-none fixed -top-40 right-[-10rem] h-[28rem] w-[28rem] rounded-full bg-sky-200/[0.06] blur-3xl"
       />
       <Snowfall />
 
@@ -122,7 +153,7 @@ export default async function WinterPage() {
         </Section>
 
         <Section title="Projects">
-          {projects.slice(0, 6).map((project) => (
+          {projects.map((project) => (
             <Row
               key={project.repo}
               href={project.liveUrl ?? project.githubUrl}
@@ -141,9 +172,9 @@ export default async function WinterPage() {
           </Section>
         ) : null}
 
-        {highlights.topTweets.length > 0 ? (
+        {posts.length > 0 ? (
           <Section title="Content">
-            {highlights.topTweets.map((tweet) => (
+            {posts.map((tweet) => (
               <Row
                 key={tweet.id_str}
                 href={`https://x.com/${tweet.user.screen_name}/status/${tweet.id_str}`}
