@@ -14,12 +14,12 @@ const description =
 
 const title = "Amitesh Singh · Backend & Real-time Systems Engineer";
 
-// Share preview: a screenshot of the bento homepage (1200x630). Retake it when the design changes.
+// Share preview: a screenshot of the winter homepage (1200x630). Retake it when the design changes.
 const ogImage = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Amitesh Singh: backend and real-time systems engineer. Bento portfolio with projects, experience and blogs.",
+  alt: "Amitesh Singh: backend and real-time systems engineer. Minimal midnight portfolio with falling snow.",
 };
 
 export const metadata: Metadata = {
