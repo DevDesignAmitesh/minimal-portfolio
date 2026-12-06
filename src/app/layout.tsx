@@ -19,7 +19,7 @@ const ogImage = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Amitesh Singh: backend and real-time systems engineer. Minimal midnight portfolio with falling snow.",
+  alt: "Amitesh Singh: backend and real-time systems engineer. Minimal zinc portfolio with pixel rain.",
 };
 
 export const metadata: Metadata = {
