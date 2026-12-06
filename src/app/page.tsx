@@ -1,7 +1,7 @@
 import { Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import SmoothScroll from "@/src/components/winter/SmoothScroll";
-import Snowfall from "@/src/components/winter/Snowfall";
+import PixelRain from "@/src/components/winter/PixelRain";
 import WinterAudio from "@/src/components/winter/WinterAudio";
 import { getHomepageBlogs, getMediumBlogs } from "@/src/data/blogs";
 import { data } from "@/src/data/data";
@@ -37,7 +37,7 @@ const tweetSnippet = (text: string) => text.replace(/https:\/\/t\.co\/\S+/g, "")
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="mt-14">
-    <h2 className={`${serif.className} mb-4 text-2xl italic text-sky-100/90`}>{title}</h2>
+    <h2 className={`${serif.className} mb-4 text-2xl italic text-zinc-100`}>{title}</h2>
     <ul className="divide-y divide-white/[0.06]">{children}</ul>
   </section>
 );
@@ -46,10 +46,10 @@ const Row = ({ href, title, meta, note }: { href?: string; title: string; meta?:
   const body = (
     <>
       <div className="flex items-baseline justify-between gap-4">
-        <span className="line-clamp-2 min-w-0 text-[15px] text-slate-100">{title}</span>
-        {meta ? <span className="shrink-0 text-xs tabular-nums text-slate-500">{meta}</span> : null}
+        <span className="line-clamp-2 min-w-0 text-[15px] text-zinc-100">{title}</span>
+        {meta ? <span className="shrink-0 text-xs tabular-nums text-zinc-500">{meta}</span> : null}
       </div>
-      {note ? <p className="mt-1 line-clamp-1 text-sm text-slate-400">{note}</p> : null}
+      {note ? <p className="mt-1 line-clamp-1 text-sm text-zinc-400">{note}</p> : null}
     </>
   );
 
@@ -100,9 +100,9 @@ export default async function WinterPage() {
   );
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top,#0a1226_0%,#04070f_45%,#010205_100%)] text-slate-300">
+    <div className="relative min-h-screen overflow-hidden bg-zinc-900 text-zinc-300">
       <SmoothScroll />
-      <Snowfall />
+      <PixelRain />
 
       <main className="relative z-10 mx-auto max-w-xl px-6 pt-20 pb-16 sm:pt-28">
         <header>
@@ -110,7 +110,7 @@ export default async function WinterPage() {
             <h1 className={`${serif.className} text-5xl leading-none text-white`}>{data.name}</h1>
             <WinterAudio />
           </div>
-          <p className="mt-3 text-[15px] text-slate-400">
+          <p className="mt-3 text-[15px] text-zinc-400">
             Backend engineer · real-time systems · {data.location}
           </p>
           <p className="mt-2 inline-flex items-center gap-2 text-xs text-emerald-300/90">
@@ -125,7 +125,7 @@ export default async function WinterPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-click
-                className="text-slate-300 underline decoration-white/15 underline-offset-4 transition-opacity duration-300 hover:opacity-50"
+                className="text-zinc-300 underline decoration-white/15 underline-offset-4 transition-opacity duration-300 hover:opacity-50"
               >
                 {link.label}
               </a>
@@ -134,8 +134,8 @@ export default async function WinterPage() {
         </header>
 
         <section className="mt-14">
-          <h2 className={`${serif.className} mb-4 text-2xl italic text-sky-100/90`}>About</h2>
-          <p className="leading-relaxed text-slate-300">
+          <h2 className={`${serif.className} mb-4 text-2xl italic text-zinc-100`}>About</h2>
+          <p className="leading-relaxed text-zinc-300">
             I ship real-time systems end to end, and I make content about what I build. Most recently I was the
             founding engineer at Macro Rides.
           </p>
@@ -180,8 +180,8 @@ export default async function WinterPage() {
           </Section>
         ) : null}
 
-        <footer className={`${serif.className} mt-20 text-center text-lg italic text-slate-500`}>
-          Written on a cold night in Delhi.
+        <footer className={`${serif.className} mt-20 text-center text-lg italic text-zinc-500`}>
+          Written on a rainy night in Delhi.
         </footer>
       </main>
     </div>

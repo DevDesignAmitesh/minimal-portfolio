@@ -69,7 +69,7 @@ export default function WinterAudio() {
       data-click
       aria-pressed={playing}
       aria-label={playing ? "Turn night music off" : "Play night music"}
-      className="inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] p-2.5 text-xs text-slate-300 backdrop-blur-md transition-opacity duration-300 hover:opacity-60"
+      className="inline-flex shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] p-2.5 text-xs text-zinc-300 backdrop-blur-md transition-opacity duration-300 hover:opacity-60"
     >
       {playing ? <Music className="h-4 w-4 animate-pulse" /> : <VolumeX className="h-4 w-4" />}
     </button>
