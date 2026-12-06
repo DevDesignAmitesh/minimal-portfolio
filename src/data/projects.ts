@@ -62,7 +62,7 @@ export const projects: PortfolioProject[] = [
     title: "Browser Agent",
     description: "AI agent that browses websites to finish a task from a natural-language prompt.",
     techTags: ["TypeScript", "Playwright", "OpenAI API", "Express", "PostgreSQL"],
-    liveUrl: "https://drive.google.com/file/d/1EU5WRId3RgwPABsvL_ipufQrlJtgI_yT/view",
+    liveUrl: "https://x.com/Amitesh48256/status/2089757991537115295",
     liveLabel: "Demo",
     portfolio: true,
   },
