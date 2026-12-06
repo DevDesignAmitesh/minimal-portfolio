@@ -75,7 +75,7 @@ const ExternalLink = ({ href, children }: { href: string; children: ReactNode })
   </a>
 );
 
-// Name, one-line description, stack, links (only real ones) and the numbers line.
+// Name, one-line description, stack and links (only real ones).
 const ProjectRow = ({ project }: { project: PortfolioProject }) => (
   <li className="py-4">
     <div className="flex items-baseline justify-between gap-4">
@@ -87,11 +87,6 @@ const ProjectRow = ({ project }: { project: PortfolioProject }) => (
     </div>
     <p className="mt-1 text-sm leading-relaxed text-zinc-400">{project.description}</p>
     <p className="mt-2 text-xs text-zinc-500">{project.techTags.join(" · ")}</p>
-    {project.numbers?.length ? (
-      <p className="mt-1 text-xs text-zinc-500">
-        <span className="text-zinc-400">Numbers:</span> {project.numbers.join(" · ")}
-      </p>
-    ) : null}
   </li>
 );
 

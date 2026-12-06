@@ -14,7 +14,7 @@ export interface PortfolioProject {
   liveLabel?: "Live" | "Demo";
   // Source link when it isn't the repo root (e.g. a folder inside a repo).
   sourceUrl?: string;
-  // Measured numbers. Unknown ones stay as visible [NUMBER: …] placeholders; never make one up.
+  // Measured numbers (not shown on the site until real). Unknown ones stay as [NUMBER: …] placeholders.
   numbers?: string[];
   portfolio?: boolean;
   // Screenshot in /public/projects/. Falls back to GitHub's generated repo preview.
