@@ -5,17 +5,9 @@ import PixelRain from "@/src/components/winter/PixelRain";
 import WinterAudio from "@/src/components/winter/WinterAudio";
 import { getHomepageBlogs, getMediumBlogs } from "@/src/data/blogs";
 import { data } from "@/src/data/data";
-import { getProjects } from "@/src/data/projects";
+import { type PortfolioProject, projects as allProjects, sourceUrl } from "@/src/data/projects";
 import { getTweet, type Tweet } from "react-tweet/api";
 import { getContentHighlights } from "@/src/data/tweets";
-
-// Only these, in this order. Titles override the repo name where the page calls it something else.
-const winterProjects: { repo: string; title?: string }[] = [
-  { repo: "cex" },
-  { repo: "my-search-engine" },
-  { repo: "quickduel" },
-  { repo: "ai-agent-cli", title: "Harness" },
-];
 
 // Recent posts shown on this page in addition to the most-liked ones from data.tweets.
 const recentPostIds = [
@@ -26,7 +18,6 @@ const recentPostIds = [
 ];
 
 export const revalidate = 21600;
-
 
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
@@ -72,6 +63,38 @@ const Row = ({ href, title, meta, note }: { href?: string; title: string; meta?:
   );
 };
 
+const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-click
+    className="text-zinc-300 underline decoration-white/15 underline-offset-4 transition-opacity duration-300 hover:opacity-50"
+  >
+    {children}
+  </a>
+);
+
+// Name, one-line description, stack, links (only real ones) and the numbers line.
+const ProjectRow = ({ project }: { project: PortfolioProject }) => (
+  <li className="py-4">
+    <div className="flex items-baseline justify-between gap-4">
+      <span className="text-[15px] text-zinc-100">{project.title}</span>
+      <span className="flex shrink-0 gap-3 text-xs">
+        {project.liveUrl ? <ExternalLink href={project.liveUrl}>{project.liveLabel ?? "Live"}</ExternalLink> : null}
+        <ExternalLink href={sourceUrl(project)}>Source</ExternalLink>
+      </span>
+    </div>
+    <p className="mt-1 text-sm leading-relaxed text-zinc-400">{project.description}</p>
+    <p className="mt-2 text-xs text-zinc-500">{project.techTags.join(" · ")}</p>
+    {project.numbers?.length ? (
+      <p className="mt-1 text-xs text-zinc-500">
+        <span className="text-zinc-400">Numbers:</span> {project.numbers.join(" · ")}
+      </p>
+    ) : null}
+  </li>
+);
+
 const links = [
   { label: "GitHub", href: data.socialLinks.github },
   { label: "X", href: data.socialLinks.twitter },
@@ -81,17 +104,13 @@ const links = [
 ];
 
 export default async function WinterPage() {
-  const [allProjects, blogs, highlights, recentPosts] = await Promise.all([
-    getProjects(),
+  const [blogs, highlights, recentPosts] = await Promise.all([
     getMediumBlogs(),
     getContentHighlights(4),
     Promise.all(recentPostIds.map((id) => getTweet(id, { next: { revalidate } }).catch(() => undefined))),
   ]);
 
-  const projects = winterProjects.flatMap(({ repo, title }) => {
-    const project = allProjects.find((p) => p.repo === repo);
-    return project ? [{ ...project, title: title ?? project.title }] : [];
-  });
+  const projects = allProjects.filter((project) => project.portfolio);
 
   // Recent posts first, then the most-liked ones that aren't already listed.
   const recent = recentPosts.filter((tweet): tweet is Tweet => Boolean(tweet));
@@ -110,12 +129,10 @@ export default async function WinterPage() {
             <h1 className={`${serif.className} text-5xl leading-none text-white`}>{data.name}</h1>
             <WinterAudio />
           </div>
-          <p className="mt-3 text-[15px] text-zinc-400">
-            Backend engineer · real-time systems · {data.location}
-          </p>
+          <p className="mt-3 text-[15px] text-zinc-400">{data.headline}</p>
           <p className="mt-2 inline-flex items-center gap-2 text-xs text-emerald-300/90">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-            {data.availability}
+            {data.availability} · {data.location}
           </p>
           <nav className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {links.map((link) => (
@@ -135,10 +152,7 @@ export default async function WinterPage() {
 
         <section className="mt-14">
           <h2 className={`${serif.className} mb-4 text-2xl italic text-zinc-100`}>About</h2>
-          <p className="leading-relaxed text-zinc-300">
-            I ship real-time systems end to end, and I make content about what I build. Most recently I was the
-            founding engineer at Macro Rides.
-          </p>
+          <p className="leading-relaxed text-zinc-300">{data.shortBio}</p>
         </section>
 
         <Section title="Experience">
@@ -148,14 +162,21 @@ export default async function WinterPage() {
         </Section>
 
         <Section title="Projects">
+          <li className="pb-4">
+            <a
+              href={data.socialLinks.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-click
+              className="block rounded-xl border border-white/10 bg-white/[0.03] p-4 transition-opacity duration-300 hover:opacity-50"
+            >
+              <p className="text-xs tracking-wider text-emerald-300/90 uppercase">Currently building</p>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-300">{data.currentlyBuilding}</p>
+              <p className="mt-2 text-xs text-zinc-500 underline decoration-white/15 underline-offset-4">Follow on X</p>
+            </a>
+          </li>
           {projects.map((project) => (
-            <Row
-              key={project.repo}
-              href={project.liveUrl ?? project.githubUrl}
-              title={project.title}
-              meta={project.techTags[0]}
-              note={project.description}
-            />
+            <ProjectRow key={project.repo} project={project} />
           ))}
         </Section>
 

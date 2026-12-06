@@ -1,6 +1,11 @@
 export const data = {
   name: "Amitesh Singh",
-  headline: "Backend engineer building real-time systems, and creating content about it",
+  // Positioning line and short bio: kept word-for-word identical on the site, resume and GitHub.
+  headline: "Backend engineer who loves building real-time systems.",
+  shortBio:
+    "Backend engineer who loves building real-time systems. Founding engineer at Macro Rides (EV ride-hailing). I build matching engines, multiplayer game servers and AI agents.",
+  currentlyBuilding:
+    "Matiks sprint: 14 days playtesting a real-time math duel app and building my own duel backend that can handle 10k concurrent matches. Updates daily on X.",
   location: "Delhi, India",
   availability: "Available for work",
   email: "amiteshsingh252@gmail.com",
@@ -15,7 +20,7 @@ export const data = {
 
   resume: {
     url: "/amitesh.pdf",
-    updated: "Nov 2026",
+    updated: "Dec 2026",
   },
 
   // Tall card on the right. The lead's second half is emphasised; **text** in a paragraph is highlighted.
@@ -38,7 +43,7 @@ export const data = {
     },
     {
       company: "My Design Minds",
-      role: "Full Stack Engineer · Contract",
+      role: "Full Stack Engineer · Contract, part-time",
       period: "Apr 2025 – Nov 2025",
       summary: "Built NaukriScore from scratch: an agent-loop chat that collects your profile and scores it. Hired and led the engineers and designers.",
     },

@@ -1,0 +1,6 @@
+cex: Centralized Exchange: in-memory matching engine (price-time priority), Redis Streams, live order books over WebSockets, 5-second snapshots for crash recovery.
+quickduel: QuickDuel: real-time 1v1 math duel with server-authoritative state, Redis SETNX locks and BullMQ delayed jobs to end games.
+ai-agent-cli: Harness: terminal AI coding agent with planning, approval gates, a sandboxed workspace, OpenAI/Gemini providers, persistent memory and local voice input.
+browser-agent: Browser Agent: AI agent that browses websites to finish a task from a natural-language prompt.
+my-search-engine: Search Engine: crawler with per-host rate limiting, an inverted index with English + Hindi tokenization, and ranked, highlighted results.
+sketchsprint: SketchSprint: multiplayer draw-and-guess game on raw WebSockets.

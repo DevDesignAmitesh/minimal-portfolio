@@ -1,13 +1,22 @@
 import { getRepoDescriptions, repoPreviewImage, repoUrl } from "./github";
 
-// Descriptions come from GitHub (repo description); only what GitHub doesn't know lives here.
-// Order = display order in the list. The project marked `featured` also gets its own card.
+// One name per project, used identically on the site, the resume and GitHub.
+// Order = order of importance. `portfolio: true` projects are listed on the homepage, in this order.
+// The parked bento page overrides descriptions with the GitHub repo description; the homepage
+// uses the description written here.
 export interface PortfolioProject {
   repo: string; // GitHub repo name
   title: string;
-  description: string; // fallback when the repo has no GitHub description
+  description: string;
   techTags: string[];
   liveUrl?: string;
+  // "Live" for a running app, "Demo" for a recorded video or post.
+  liveLabel?: "Live" | "Demo";
+  // Source link when it isn't the repo root (e.g. a folder inside a repo).
+  sourceUrl?: string;
+  // Measured numbers. Unknown ones stay as visible [NUMBER: …] placeholders; never make one up.
+  numbers?: string[];
+  portfolio?: boolean;
   // Screenshot in /public/projects/. Falls back to GitHub's generated repo preview.
   image?: string;
   // Optional ".mp4" / ".webm" in /public, played silently on the featured card.
@@ -23,24 +32,67 @@ export const projects: PortfolioProject[] = [
     image: "/projects/cex.png",
     title: "Centralized Exchange",
     description:
-      "Exchange with an in-memory price-time matching engine (limit/market orders, partial fills), Redis Streams between services, and live order books and candlesticks over WebSockets.",
-    techTags: ["TypeScript", "Bun", "Redis", "PostgreSQL", "WebSockets", "Docker"],
+      "In-memory matching engine with price-time priority, Redis Streams between services, live order books over WebSockets and 5-second snapshots for crash recovery.",
+    techTags: ["TypeScript", "Bun", "Redis Streams", "PostgreSQL", "WebSockets", "Docker"],
     liveUrl: "https://exchange.amitesh.work/",
+    numbers: ["[NUMBER: orders/sec]", "[NUMBER: p99 order-to-fill latency]"],
+    portfolio: true,
+  },
+  {
+    repo: "quickduel",
+    image: "/projects/quickduel.png",
+    title: "QuickDuel",
+    description:
+      "Real-time 1v1 math duel with server-authoritative state, Redis SETNX locks on challenges and BullMQ delayed jobs that end each game.",
+    techTags: ["WebSockets", "Redis", "BullMQ", "PostgreSQL", "Next.js"],
+    liveUrl: "https://games.amitesh.work/",
+    numbers: ["[NUMBER: concurrent rooms on one box]", "[NUMBER: p99 broadcast latency]"],
+    portfolio: true,
+  },
+  {
+    repo: "ai-agent-cli",
+    title: "Harness",
+    description:
+      "Terminal AI coding agent with planning, approval gates, a sandboxed workspace, OpenAI/Gemini providers, persistent memory and local voice input.",
+    techTags: ["TypeScript", "Bun", "OpenAI API", "Gemini API", "Whisper"],
+    portfolio: true,
+  },
+  {
+    repo: "browser-agent",
+    title: "Browser Agent",
+    description: "AI agent that browses websites to finish a task from a natural-language prompt.",
+    techTags: ["TypeScript", "Playwright", "OpenAI API", "Express", "PostgreSQL"],
+    liveUrl: "https://drive.google.com/file/d/1EU5WRId3RgwPABsvL_ipufQrlJtgI_yT/view",
+    liveLabel: "Demo",
+    portfolio: true,
+  },
+  {
+    repo: "learn-voice-ai",
+    title: "Voice AI Agent",
+    description:
+      "Voice agent built with LiveKit: speech-to-text, text-to-speech, voice activity and turn detection, tool calling and model fallbacks.",
+    techTags: ["TypeScript", "Bun", "LiveKit Agents", "Silero VAD"],
+    liveUrl: "https://x.com/Amitesh48256/status/2097669932276412711",
+    liveLabel: "Demo",
+    sourceUrl: "https://github.com/DevDesignAmitesh/learn-voice-ai/tree/main/livekit-agent",
+    portfolio: true,
   },
   {
     repo: "my-search-engine",
     title: "Search Engine",
     description:
-      "Search engine from scratch: a rate-limited crawler follows links outward from any URL, builds an inverted index (English + Hindi), and ranks results by matched terms.",
+      "Crawler with per-host rate limiting, an inverted index with English + Hindi tokenization, and ranked, highlighted results.",
     techTags: ["TypeScript", "Bun", "Express", "React"],
+    portfolio: true,
   },
   {
-    repo: "browser-agent",
-    title: "Browser Agent",
-    description:
-      "Autonomous AI agent that completes natural-language tasks on live websites: plans, observes the page, clicks, types and scrolls.",
-    techTags: ["TypeScript", "Playwright", "OpenAI API", "Express", "PostgreSQL"],
-    liveUrl: "https://drive.google.com/file/d/1EU5WRId3RgwPABsvL_ipufQrlJtgI_yT/view",
+    repo: "sketchsprint",
+    image: "/projects/sketchsprint.png",
+    title: "SketchSprint",
+    description: "Multiplayer draw-and-guess game on raw WebSockets.",
+    techTags: ["TypeScript", "WebSockets", "Canvas API", "Next.js", "Docker"],
+    liveUrl: "https://skribbl.amitesh.work/",
+    portfolio: true,
   },
   {
     repo: "my-dmrc-booking-flow",
@@ -48,22 +100,6 @@ export const projects: PortfolioProject[] = [
     description:
       "How a buyer app books Delhi Metro QR tickets over the ONDC network (TRV11 spec), with signed async messages and mocked sellers.",
     techTags: ["TypeScript", "ONDC", "React", "Vite"],
-  },
-  {
-    repo: "quickduel",
-    image: "/projects/quickduel.png",
-    title: "QuickDuel",
-    description:
-      "Real-time 1v1 maths duel: server-authoritative WebSocket state, Redis locks so only one player can accept a challenge, and BullMQ jobs that end games and settle results.",
-    techTags: ["WebSockets", "Redis", "BullMQ", "PostgreSQL", "Next.js"],
-    liveUrl: "https://games.amitesh.work/",
-  },
-  {
-    repo: "ai-agent-cli",
-    title: "AI Agent CLI",
-    description:
-      "A mini Claude Code: terminal coding agent with bash/plan/ask/memory tools, approval gates, auto-summarized sessions, OpenAI/Gemini switching, and voice input.",
-    techTags: ["TypeScript", "Bun", "OpenAI API", "Gemini API", "Whisper"],
   },
   {
     repo: "autocannon-load-testing",
@@ -99,15 +135,6 @@ export const projects: PortfolioProject[] = [
     liveUrl: "https://www.npmjs.com/package/tui-typer",
   },
   {
-    repo: "sketchsprint",
-    image: "/projects/sketchsprint.png",
-    title: "SketchSprint",
-    description:
-      "Real-time multiplayer draw-and-guess game built on raw WebSockets. No Socket.IO, no game framework.",
-    techTags: ["TypeScript", "WebSockets", "Canvas API", "Next.js", "Docker"],
-    liveUrl: "https://skribbl.amitesh.work/",
-  },
-  {
     repo: "canvasdraft",
     image: "/projects/canvasdraft.png",
     title: "CanvasDraft",
@@ -127,13 +154,15 @@ export const projects: PortfolioProject[] = [
 
 export type ResolvedProject = PortfolioProject & { githubUrl: string; image: string };
 
+export const sourceUrl = (project: PortfolioProject) => project.sourceUrl ?? repoUrl(project.repo);
+
 export const getProjects = async (): Promise<ResolvedProject[]> => {
   const descriptions = await getRepoDescriptions();
 
   return projects.map((project) => ({
     ...project,
     description: descriptions.get(project.repo.toLowerCase()) ?? project.description,
-    githubUrl: repoUrl(project.repo),
+    githubUrl: sourceUrl(project),
     image: project.image ?? repoPreviewImage(project.repo),
   }));
 };

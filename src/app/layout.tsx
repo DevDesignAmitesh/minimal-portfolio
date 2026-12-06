@@ -10,9 +10,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 const description =
-  "Backend & real-time systems engineer in Delhi, exploring AI agents. Ex-founding engineer at Macro Rides; built an exchange matching engine, multiplayer games and AI agents.";
+  "Backend engineer who loves building real-time systems. Founding engineer at Macro Rides (EV ride-hailing). I build matching engines, multiplayer game servers and AI agents.";
 
-const title = "Amitesh Singh · Backend & Real-time Systems Engineer";
+const title = "Amitesh Singh · Backend Engineer · Real-time Systems";
 
 // Share preview: a screenshot of the winter homepage (1200x630). Retake it when the design changes.
 const ogImage = {
