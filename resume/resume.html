@@ -4,7 +4,7 @@
   "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --no-pdf-header-footer \
     --print-to-pdf=public/amitesh.pdf resume/resume.html
   Must stay one page with body text at 10.5-11pt: cut words before shrinking the font.
-  [NUMBER: ...] markers are placeholders for measured numbers; never fill them with guesses.
+  Add measured numbers only (orders/sec, p99 latency, concurrent rooms); never guesses.
 -->
 <html lang="en">
 <head>
@@ -89,7 +89,7 @@
 <div class="entry">
   <div class="row"><span><span class="title">Centralized Exchange</span> <span class="stack">| TypeScript, Bun, Redis Streams, PostgreSQL, WebSockets, Docker</span></span><span class="links"><a href="https://exchange.amitesh.work/">Live</a><a href="https://github.com/DevDesignAmitesh/cex">Source</a></span></div>
   <ul>
-    <li>Built an in-memory matching engine with price-time priority (limit/market orders, partial fills), sustaining [NUMBER: orders/sec] at [NUMBER: p99 order-to-fill latency].</li>
+    <li>Built an in-memory matching engine with price-time priority (limit/market orders, partial fills).</li>
     <li>Linked services with Redis Streams so matching never waits on Postgres; 5-second snapshots for crash recovery.</li>
   </ul>
 </div>
@@ -97,7 +97,7 @@
 <div class="entry">
   <div class="row"><span><span class="title">QuickDuel</span> <span class="stack">| WebSockets, Redis, BullMQ, PostgreSQL, Next.js</span></span><span class="links"><a href="https://games.amitesh.work/">Live</a><a href="https://github.com/DevDesignAmitesh/quickduel">Source</a></span></div>
   <ul>
-    <li>Built a real-time 1v1 math duel with server-authoritative state, serving [NUMBER: concurrent rooms on one box] at [NUMBER: p99 broadcast latency].</li>
+    <li>Built a real-time 1v1 math duel with server-authoritative state over WebSockets and per-question answer timing.</li>
     <li>Used Redis SETNX locks so one player accepts a challenge, and BullMQ delayed jobs to end games on time.</li>
   </ul>
 </div>
