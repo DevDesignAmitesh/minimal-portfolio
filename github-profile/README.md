@@ -6,11 +6,11 @@
 
 ## Top projects
 
-| Project | What it does | Live | Numbers |
-| --- | --- | --- | --- |
-| [Centralized Exchange](https://github.com/DevDesignAmitesh/cex) | In-memory matching engine (price-time priority), Redis Streams, WebSockets, 5-second snapshots for crash recovery | [exchange.amitesh.work](https://exchange.amitesh.work/) | [NUMBER: orders/sec] |
-| [QuickDuel](https://github.com/DevDesignAmitesh/quickduel) | Real-time 1v1 math duel: server-authoritative state, Redis SETNX locks, BullMQ delayed jobs to end games | [games.amitesh.work](https://games.amitesh.work/) | [NUMBER: concurrent rooms on one box] |
-| [Harness](https://github.com/DevDesignAmitesh/ai-agent-cli) | Terminal AI coding agent: planning, approval gates, sandboxed workspace, OpenAI/Gemini, persistent memory, local voice input | — | [NUMBER: Harness metric] |
+| Project | What it does | Live |
+| --- | --- | --- |
+| [Centralized Exchange](https://github.com/DevDesignAmitesh/cex) | In-memory matching engine (price-time priority), Redis Streams, WebSockets, 5-second snapshots for crash recovery | [exchange.amitesh.work](https://exchange.amitesh.work/) |
+| [QuickDuel](https://github.com/DevDesignAmitesh/quickduel) | Real-time 1v1 math duel: server-authoritative state, Redis SETNX locks, BullMQ delayed jobs to end games | [games.amitesh.work](https://games.amitesh.work/) |
+| [Harness](https://github.com/DevDesignAmitesh/ai-agent-cli) | Terminal AI coding agent: planning, approval gates, sandboxed workspace, OpenAI/Gemini, persistent memory, local voice input | — |
 
 **Stack:** TypeScript · Node.js · Bun · WebSockets · Redis · BullMQ · PostgreSQL · Docker · AWS EC2
 
