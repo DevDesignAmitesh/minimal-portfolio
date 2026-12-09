@@ -41,10 +41,12 @@ export const getContentHighlights = async (top = 4): Promise<ContentHighlights> 
   };
 };
 
-// Every listed tweet, newest first (for the bento content carousel). Missing/deleted ones are skipped.
+// Every listed tweet, most liked first (for the bento content carousel). Missing/deleted ones are skipped.
 export const getAllTweets = async (): Promise<Tweet[]> =>
   (
     await Promise.all(
       getTweetIdsNewestFirst().map((id) => getTweet(id, { next: { revalidate: 21600 } }).catch(() => undefined)),
     )
-  ).filter((tweet): tweet is Tweet => Boolean(tweet));
+  )
+    .filter((tweet): tweet is Tweet => Boolean(tweet))
+    .sort((a, b) => b.favorite_count - a.favorite_count);

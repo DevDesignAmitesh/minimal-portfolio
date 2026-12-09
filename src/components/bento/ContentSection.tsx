@@ -4,7 +4,7 @@ import BentoTweet from "./BentoTweet";
 import TweetCarousel from "./TweetCarousel";
 
 // Tweets are rendered on the server (react-tweet), so there's no X embed script or iframe.
-// No counts anywhere: just the posts, newest first, in a carousel.
+// Just the posts and their likes, most liked first, in a carousel.
 const ContentSection = ({ tweets, index, className = "" }: { tweets: Tweet[]; index: number; className?: string }) => (
   <section
     className={`tweet-strip bento-reveal ${className}`}
