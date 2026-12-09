@@ -1,205 +1,73 @@
-import { Instrument_Serif } from "next/font/google";
-import type { ReactNode } from "react";
-import SmoothScroll from "@/src/components/winter/SmoothScroll";
-import PixelRain from "@/src/components/winter/PixelRain";
-import WinterAudio from "@/src/components/winter/WinterAudio";
-import { getHomepageBlogs, getMediumBlogs } from "@/src/data/blogs";
-import { data } from "@/src/data/data";
-import { type PortfolioProject, projects as allProjects, sourceUrl } from "@/src/data/projects";
-import { getTweet, type Tweet } from "react-tweet/api";
-import { getContentHighlights } from "@/src/data/tweets";
-
-// Recent posts shown on this page in addition to the most-liked ones from data.tweets.
-const recentPostIds = [
-  "2128813341934284940",
-  "2126982871542050835",
-  "2126596300481462277",
-  "2123730164232380418",
-];
+import { FileText, Github } from "lucide-react";
+import BioCard from "../components/bento/BioCard";
+import BlogsCard from "../components/bento/BlogsCard";
+import Card, { CardHeader } from "../components/bento/Card";
+import { ContactCard, SocialTiles } from "../components/bento/ContactRow";
+import ExperienceCard from "../components/bento/ExperienceCard";
+import HeroCard from "../components/bento/HeroCard";
+import { FeaturedProjectCard, ProjectsListCard } from "../components/bento/ProjectCards";
+import SiteFooter from "../components/bento/SiteFooter";
+import ContentSection from "../components/bento/ContentSection";
+import { getHomepageBlogs, getMediumBlogs } from "../data/blogs";
+import { data } from "../data/data";
+import { getProjects } from "../data/projects";
+import { getContentHighlights } from "../data/tweets";
 
 export const revalidate = 21600;
 
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
-
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-
-// Tweet text ends with t.co media links; drop them so the snippet reads cleanly.
-const tweetSnippet = (text: string) => text.replace(/https:\/\/t\.co\/\S+/g, "").replace(/\s+/g, " ").trim();
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="mt-14">
-    <h2 className={`${serif.className} mb-4 text-2xl italic text-zinc-100`}>{title}</h2>
-    <ul className="divide-y divide-white/[0.06]">{children}</ul>
-  </section>
-);
-
-const Row = ({ href, title, meta, note }: { href?: string; title: string; meta?: string; note?: string }) => {
-  const body = (
-    <>
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="line-clamp-2 min-w-0 text-[15px] text-zinc-100">{title}</span>
-        {meta ? <span className="shrink-0 text-xs tabular-nums text-zinc-500">{meta}</span> : null}
-      </div>
-      {note ? <p className="mt-1 line-clamp-1 text-sm text-zinc-400">{note}</p> : null}
-    </>
-  );
+// Grid (lg, 3 columns), in DOM order so auto-placement builds the bento:
+//   hero (2) | bio (tall)          featured (2)        | projects list (tall)
+//   github | resume | ↑            experience | blogs  | ↑
+//   content (3)                    contact (2) | linkedin + x
+// Tweets sit high on purpose: the content work is part of the pitch, not an afterthought.
+export default async function Page() {
+  const [projects, blogs, highlights] = await Promise.all([getProjects(), getMediumBlogs(), getContentHighlights(4)]);
+  const featured = projects.find((project) => project.featured) ?? projects[0];
+  const blogCovers = getHomepageBlogs(blogs, 3);
 
   return (
-    <li>
-      {href ? (
+    <>
+    <main className="mx-auto grid max-w-[1192px] grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:py-8 lg:grid-cols-3 lg:gap-6 xl:px-0">
+      <HeroCard index={0} className="sm:col-span-2" />
+      <BioCard index={1} className="sm:col-span-2 lg:col-span-1 lg:row-span-2" />
+
+      <Card index={2} href={data.socialLinks.github}>
+        <CardHeader icon={<Github className="h-5 w-5" />} title="This is my GitHub" subtitle={data.socialLinks.githubHandle} />
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          Exchanges, real-time games, and AI agents. READMEs with architecture for each.
+        </p>
+      </Card>
+      <Card index={3} href={data.resume.url}>
+        <CardHeader icon={<FileText className="h-5 w-5" />} title="This is my Resume" subtitle={`PDF · updated ${data.resume.updated}`} />
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          One page: founding engineer, backend and real-time systems, AI agents.
+        </p>
+      </Card>
+
+      <ContentSection index={4} highlights={highlights} className="sm:col-span-2 lg:col-span-3" />
+
+      {featured ? <FeaturedProjectCard index={5} project={featured} className="sm:col-span-2" /> : null}
+      <ProjectsListCard index={6} projects={projects} className="sm:col-span-2 lg:col-span-1 lg:row-span-2" />
+      <ExperienceCard index={7} />
+      <BlogsCard index={8} blogs={blogCovers} />
+
+      <ContactCard index={9} className="sm:col-span-2" />
+      <SocialTiles index={10} className="sm:col-span-2 lg:col-span-1" />
+
+      <footer className="pt-2 pb-4 text-center text-xs leading-relaxed text-subtle sm:col-span-2 lg:col-span-3">
+        Bento layout lovingly borrowed from{" "}
         <a
-          href={href}
+          href="https://anshmehra.com/"
           target="_blank"
           rel="noopener noreferrer"
-          data-click
-          className="block py-3 transition-opacity duration-300 hover:opacity-50"
+          className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
         >
-          {body}
+          Ansh Mehra
         </a>
-      ) : (
-        <div className="py-3">{body}</div>
-      )}
-    </li>
-  );
-};
-
-const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    data-click
-    className="text-zinc-300 underline decoration-white/15 underline-offset-4 transition-opacity duration-300 hover:opacity-50"
-  >
-    {children}
-  </a>
-);
-
-// Name, one-line description, stack and links (only real ones).
-const ProjectRow = ({ project }: { project: PortfolioProject }) => (
-  <li className="py-4">
-    <div className="flex items-baseline justify-between gap-4">
-      <span className="text-[15px] text-zinc-100">{project.title}</span>
-      <span className="flex shrink-0 gap-3 text-xs">
-        {project.liveUrl ? <ExternalLink href={project.liveUrl}>{project.liveLabel ?? "Live"}</ExternalLink> : null}
-        <ExternalLink href={sourceUrl(project)}>Source</ExternalLink>
-      </span>
-    </div>
-    <p className="mt-1 text-sm leading-relaxed text-zinc-400">{project.description}</p>
-    <p className="mt-2 text-xs text-zinc-500">{project.techTags.join(" · ")}</p>
-  </li>
-);
-
-const links = [
-  { label: "GitHub", href: data.socialLinks.github },
-  { label: "X", href: data.socialLinks.twitter },
-  { label: "LinkedIn", href: data.socialLinks.linkedin },
-  { label: "Resume", href: data.resume.url },
-  { label: "Email", href: `mailto:${data.email}` },
-];
-
-export default async function WinterPage() {
-  const [blogs, highlights, recentPosts] = await Promise.all([
-    getMediumBlogs(),
-    getContentHighlights(4),
-    Promise.all(recentPostIds.map((id) => getTweet(id, { next: { revalidate } }).catch(() => undefined))),
-  ]);
-
-  const projects = allProjects.filter((project) => project.portfolio);
-
-  // Recent posts first, then the most-liked ones that aren't already listed.
-  const recent = recentPosts.filter((tweet): tweet is Tweet => Boolean(tweet));
-  const posts = [...recent, ...highlights.topTweets.filter((t) => !recent.some((r) => r.id_str === t.id_str))].sort(
-    (a, b) => b.favorite_count - a.favorite_count,
-  );
-
-  return (
-    <div className="relative min-h-screen overflow-hidden bg-zinc-900 text-zinc-300">
-      <SmoothScroll />
-      <PixelRain />
-
-      <main className="relative z-10 mx-auto max-w-xl px-6 pt-20 pb-16 sm:pt-28">
-        <header>
-          <div className="flex items-center justify-between gap-4">
-            <h1 className={`${serif.className} text-5xl leading-none text-white`}>{data.name}</h1>
-            <WinterAudio />
-          </div>
-          <p className="mt-3 text-[15px] text-zinc-400">{data.headline}</p>
-          <p className="mt-2 inline-flex items-center gap-2 text-xs text-emerald-300/90">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-            {data.availability} · {data.location}
-          </p>
-          <nav className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            {links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-click
-                className="text-zinc-300 underline decoration-white/15 underline-offset-4 transition-opacity duration-300 hover:opacity-50"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </header>
-
-        <section className="mt-14">
-          <h2 className={`${serif.className} mb-4 text-2xl italic text-zinc-100`}>About</h2>
-          <p className="leading-relaxed text-zinc-300">{data.shortBio}</p>
-        </section>
-
-        <Section title="Experience">
-          {data.experience.map((job) => (
-            <Row key={job.company} title={`${job.company} — ${job.role}`} meta={job.period} />
-          ))}
-        </Section>
-
-        <Section title="Projects">
-          <li className="pb-4">
-            <a
-              href={data.socialLinks.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-click
-              className="block rounded-xl border border-white/10 bg-white/[0.03] p-4 transition-opacity duration-300 hover:opacity-50"
-            >
-              <p className="text-xs tracking-wider text-emerald-300/90 uppercase">Currently building</p>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-300">{data.currentlyBuilding}</p>
-              <p className="mt-2 text-xs text-zinc-500 underline decoration-white/15 underline-offset-4">Follow on X</p>
-            </a>
-          </li>
-          {projects.map((project) => (
-            <ProjectRow key={project.repo} project={project} />
-          ))}
-        </Section>
-
-        {blogs.length > 0 ? (
-          <Section title="Writing">
-            {getHomepageBlogs(blogs, 4).map((blog) => (
-              <Row key={blog.url} href={blog.url} title={blog.title} meta={blog.publishedAt} />
-            ))}
-          </Section>
-        ) : null}
-
-        {posts.length > 0 ? (
-          <Section title="Content">
-            {posts.map((tweet) => (
-              <Row
-                key={tweet.id_str}
-                href={`https://x.com/${tweet.user.screen_name}/status/${tweet.id_str}`}
-                title={tweetSnippet(tweet.text) || "Video post"}
-                meta={`♥ ${compact.format(tweet.favorite_count)}`}
-              />
-            ))}
-          </Section>
-        ) : null}
-
-        <footer className={`${serif.className} mt-20 text-center text-lg italic text-zinc-500`}>
-          Written on a rainy night in Delhi.
-        </footer>
-      </main>
-    </div>
+        . I handled the WebSockets, he&apos;d already handled the aesthetics. Thanks, Ansh.
+      </footer>
+    </main>
+    <SiteFooter />
+    </>
   );
 }
