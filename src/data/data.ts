@@ -52,6 +52,10 @@ export const data = {
   // Last section: tweets (skits, launches, hackathon demos). Paste any x.com status URL; order doesn't matter,
   // they're sorted newest first by tweet ID.
   tweets: [
+    "https://x.com/Amitesh48256/status/2128813341934284940",
+    "https://x.com/Amitesh48256/status/2126982871542050835",
+    "https://x.com/Amitesh48256/status/2126596300481462277",
+    "https://x.com/Amitesh48256/status/2123730164232380418",
     "https://x.com/Amitesh48256/status/2116147343615811719",
     "https://x.com/Amitesh48256/status/2114704842161840238",
     "https://x.com/Amitesh48256/status/2113986805141999690",

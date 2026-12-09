@@ -54,7 +54,7 @@ const ContentSection = ({
       </div>
 
       {/* Most liked posts */}
-      <h3 className="mb-3 px-1 text-sm font-bold text-muted-foreground">Most liked</h3>
+      <h3 className="mb-3 px-1 text-sm font-bold text-muted-foreground">Latest &amp; most liked</h3>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
         {topTweets.map((tweet) => (
           <div key={tweet.id_str} className="h-[400px]">

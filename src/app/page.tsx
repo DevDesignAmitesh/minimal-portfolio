@@ -21,7 +21,7 @@ export const revalidate = 21600;
 //   content (3)                    contact (2) | linkedin + x
 // Tweets sit high on purpose: the content work is part of the pitch, not an afterthought.
 export default async function Page() {
-  const [projects, blogs, highlights] = await Promise.all([getProjects(), getMediumBlogs(), getContentHighlights(4)]);
+  const [projects, blogs, highlights] = await Promise.all([getProjects(), getMediumBlogs(), getContentHighlights(4, 4)]);
   const featured = projects.find((project) => project.featured) ?? projects[0];
   const blogCovers = getHomepageBlogs(blogs, 3);
 
