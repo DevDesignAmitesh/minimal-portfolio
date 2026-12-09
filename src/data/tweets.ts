@@ -22,8 +22,7 @@ export interface ContentHighlights {
 
 // Fetches every listed tweet (cached alongside the page), ranks them by likes, and sums the
 // stats. Totals only count my own posts, so a friend's tweet I'm featured in doesn't inflate them.
-// `alsoShow` adds the newest N posts to the top `top`, so fresh posts appear before they gather likes.
-export const getContentHighlights = async (top = 4, alsoShow = 0): Promise<ContentHighlights> => {
+export const getContentHighlights = async (top = 4): Promise<ContentHighlights> => {
   const tweets = (
     await Promise.all(
       getTweetIdsNewestFirst().map((id) =>
@@ -35,15 +34,17 @@ export const getContentHighlights = async (top = 4, alsoShow = 0): Promise<Conte
   const mine = tweets.filter((tweet) => tweet.user.screen_name.toLowerCase() === handle);
 
   return {
-    topTweets: [
-      ...new Map(
-        [...tweets.slice(0, alsoShow), ...[...tweets].sort((a, b) => b.favorite_count - a.favorite_count).slice(0, top)].map(
-          (tweet) => [tweet.id_str, tweet],
-        ),
-      ).values(),
-    ].sort((a, b) => b.favorite_count - a.favorite_count),
+    topTweets: [...tweets].sort((a, b) => b.favorite_count - a.favorite_count).slice(0, top),
     posts: data.tweets.length,
     likes: mine.reduce((sum, tweet) => sum + tweet.favorite_count, 0),
     replies: mine.reduce((sum, tweet) => sum + (tweet.conversation_count ?? 0), 0),
   };
 };
+
+// Every listed tweet, newest first (for the bento content carousel). Missing/deleted ones are skipped.
+export const getAllTweets = async (): Promise<Tweet[]> =>
+  (
+    await Promise.all(
+      getTweetIdsNewestFirst().map((id) => getTweet(id, { next: { revalidate: 21600 } }).catch(() => undefined)),
+    )
+  ).filter((tweet): tweet is Tweet => Boolean(tweet));

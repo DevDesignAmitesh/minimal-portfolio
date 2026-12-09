@@ -190,3 +190,7 @@
 .bento-tweet-footer {
   margin-top: auto;
 }
+/* No "Follow" link in the tweet card headers. */
+.bento-tweet [class*="__follow"] {
+  display: none;
+}

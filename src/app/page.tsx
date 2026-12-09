@@ -11,7 +11,7 @@ import ContentSection from "../components/bento/ContentSection";
 import { getHomepageBlogs, getMediumBlogs } from "../data/blogs";
 import { data } from "../data/data";
 import { getProjects } from "../data/projects";
-import { getContentHighlights } from "../data/tweets";
+import { getAllTweets } from "../data/tweets";
 
 export const revalidate = 21600;
 
@@ -21,7 +21,7 @@ export const revalidate = 21600;
 //   content (3)                    contact (2) | linkedin + x
 // Tweets sit high on purpose: the content work is part of the pitch, not an afterthought.
 export default async function Page() {
-  const [projects, blogs, highlights] = await Promise.all([getProjects(), getMediumBlogs(), getContentHighlights(4, 4)]);
+  const [projects, blogs, tweets] = await Promise.all([getProjects(), getMediumBlogs(), getAllTweets()]);
   const featured = projects.find((project) => project.featured) ?? projects[0];
   const blogCovers = getHomepageBlogs(blogs, 3);
 
@@ -44,7 +44,7 @@ export default async function Page() {
         </p>
       </Card>
 
-      <ContentSection index={4} highlights={highlights} className="sm:col-span-2 lg:col-span-3" />
+      <ContentSection index={4} tweets={tweets} className="sm:col-span-2 lg:col-span-3" />
 
       {featured ? <FeaturedProjectCard index={5} project={featured} className="sm:col-span-2" /> : null}
       <ProjectsListCard index={6} projects={projects} className="sm:col-span-2 lg:col-span-1 lg:row-span-2" />
